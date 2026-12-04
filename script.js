@@ -11,6 +11,23 @@ canvas.style.maxWidth = "100%";
 const ctx = canvas.getContext("2d");
 const $ = id => document.getElementById(id);
 
+// عناصر توافق مخفية لأن أجزاء قديمة من السكريبت ما زالت تشير إليها.
+// وجودها يمنع توقف اللعبة عند تحميل الصفحة بعد حذف واجهة الكهف.
+if (!$("caveStatus")) {
+  const legacyCaveHost = document.createElement("div");
+  legacyCaveHost.id = "legacyCaveHost";
+  legacyCaveHost.hidden = true;
+  legacyCaveHost.style.display = "none";
+  const legacyCaveStatus = document.createElement("div");
+  legacyCaveStatus.id = "caveStatus";
+  const legacyEnterCave = document.createElement("button");
+  legacyEnterCave.id = "enterCave";
+  const legacyExitCave = document.createElement("button");
+  legacyExitCave.id = "exitCave";
+  legacyCaveHost.append(legacyCaveStatus, legacyEnterCave, legacyExitCave);
+  document.body.appendChild(legacyCaveHost);
+}
+
 const WORLD = 1800;
 const GROUND = 340;
 const SAVE_KEY = "forgottenIslandV3";
@@ -2536,54 +2553,19 @@ function updateMonsters(dt) {
 // --------------------------------
 
 function enterCave() {
-  if(currentZone !== "home" || mode !== "island") {
-    showMessage("🕳️ الكهف القديم موجود في المنطقة الأولى فقط.");
-    return;
-  }
-  if(Math.abs(player.x-CAVE_ENTRANCE) > 115) {
-    showMessage("اقترب من مدخل الكهف القديم أولاً.");
-    return;
-  }
-  mode="cave";
-  caveVisited=true;
-  caveRoute="hub";
-  player.x=65;
-  player.y=GROUND-player.h;
-  player.vy=0;
-  camera=0;
-  showMessage("🕳️ دخلت الكهف القديم في المنطقة الأولى.");
-  updateCaveButtons();
-  updateHUD();
-  saveGame();
+  // تم حذف الكهف من اللعبة نهائياً.
+  mode = "island";
+  showMessage("استكشف الجزيرة بحرية!");
 }
 
 function exitCave() {
-  if(mode!=="cave") return;
-
-  if(player.x>85) {
-    showMessage("اقترب من بوابة الخروج أولاً!");
-    return;
-  }
-
-  mode="island";
-  caveRoute="hub";
-  currentZone="home";
-  player.x=CAVE_ENTRANCE+75;
-  player.y=GROUND-player.h;
-  camera=Math.max(0,player.x-350);
-
-  showMessage("☀️ عدت إلى الجزيرة!");
-  updateCaveButtons();
+  mode = "island";
+  currentZone = "home";
   updateHUD();
-  saveGame();
 }
 
 function toggleCave() {
-  if(mode==="island") {
-    enterCave();
-  } else {
-    exitCave();
-  }
+  showMessage("تم حذف الكهف من اللعبة.");
 }
 
 // --------------------------------
@@ -3117,8 +3099,11 @@ holdButton("right","ArrowRight");
   const style=document.createElement("style");
   style.textContent=`
     html,body{margin:0;min-height:100%;overscroll-behavior:none}
-    body.game-fullscreen{overflow:hidden;background:#000}
-    body.game-fullscreen #game{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;object-fit:fill!important;z-index:1400}
+    body.game-fullscreen{overflow:hidden!important;background:#000!important;padding:0!important}
+    body.game-fullscreen .game-container{width:100vw!important;max-width:none!important;margin:0!important;padding:0!important}
+    body.game-fullscreen .game-container > :not(.game-screen){display:none!important}
+    body.game-fullscreen .game-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;z-index:1399!important}
+    body.game-fullscreen #game{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;object-fit:fill!important;z-index:1400!important}
     body.game-fullscreen #mobileGameControls{position:fixed!important;inset:0!important;z-index:1501!important}
     body.game-fullscreen #inGameActions{position:fixed!important;z-index:1502!important}
     body.game-fullscreen #fullRestartButton{position:fixed!important;z-index:1503!important}
@@ -3156,11 +3141,11 @@ holdButton("right","ArrowRight");
     #mobileGameControls .mobile-pad{position:absolute;bottom:10px;display:flex;gap:6px;align-items:flex-end;pointer-events:auto}
     #mobileGameControls .mobile-left{left:9px}
     #mobileGameControls .mobile-right{right:9px;flex-wrap:wrap;justify-content:flex-end;max-width:43%}
-    #mobileGameControls button{width:42px;height:42px;border:2px solid rgba(255,255,255,.82);border-radius:12px;background:rgba(17,39,55,.78);color:#fff;font:bold 18px Arial;box-shadow:0 3px 8px #0008;touch-action:none}
-    #mobileGameControls button.action{width:48px;height:36px;font-size:11px;border-radius:10px}
+    #mobileGameControls button{width:38px;height:38px;border:2px solid rgba(255,255,255,.82);border-radius:11px;background:rgba(17,39,55,.78);color:#fff;font:bold 16px Arial;box-shadow:0 3px 8px #0008;touch-action:none}
+    #mobileGameControls button.action{width:43px;height:31px;font-size:10px;border-radius:9px}
     #mobileGameControls button:active{background:rgba(45,125,105,.95);transform:scale(.96)}
     @media (pointer:coarse),(max-width:700px){#mobileGameControls{display:block}#inGameActions{bottom:82px!important;max-height:34%;overflow:auto}#fullRestartButton{font-size:11px!important;padding:6px 8px!important}}
-    @media (max-width:420px){#mobileGameControls .mobile-pad{gap:5px;bottom:7px}#mobileGameControls .mobile-left{left:7px}#mobileGameControls .mobile-right{right:7px}#mobileGameControls button{width:38px;height:38px;border-radius:11px;font-size:16px}#mobileGameControls button.action{width:43px;height:33px;font-size:10px}}
+    @media (max-width:420px){#mobileGameControls .mobile-pad{gap:4px;bottom:7px}#mobileGameControls .mobile-left{left:7px}#mobileGameControls .mobile-right{right:7px}#mobileGameControls button{width:35px;height:35px;border-radius:10px;font-size:15px}#mobileGameControls button.action{width:40px;height:29px;font-size:9px}}
   `;
   document.head.appendChild(style);
 
