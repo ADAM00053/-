@@ -29,7 +29,7 @@ let mode = "island";
 let currentZone = "home"; // home, market, kingdom
 let zoneReturnX = 120;
 let zoneNoticeTimer = 0;
-let equippedTool = "none"; // none, axe, pickaxe
+let equippedTool = "weapon"; // weapon, axe, pickaxe
 let insideCamp = false;
 let insidePalace = false;
 
@@ -66,7 +66,7 @@ let homeUpgraded = false;
 let dayFiveMessageShown = false;
 let caveVisited = false;
 let caveRoute = "hub"; // hub, treasure, monsters
-let caveWeapon = false;
+let caveWeapon = true; // السيف مع اللاعب من بداية اللعبة
 let treasureLoot = [
   {x:190,type:"coins",amount:25,emoji:"🪙",taken:false},
   {x:340,type:"food",amount:4,emoji:"🍓",taken:false},
@@ -107,7 +107,7 @@ let royalAllyTimer = 0;
 let royalEnemyTimer = 0;
 let royalBossActive = false;
 let palaceAttackDone = false;
-// الفصل الأخير: وحوش الثلج، كهف الساحرة، التتويج، وخيانة اليوم 35
+// الفصل الأخير: وحوش الثلج، التتويج، وخيانة اليوم 35
 let finalStage = "none";
 let snowMonsters = [];
 let snowAttackStarted = false;
@@ -144,7 +144,7 @@ const trees = [
   {x:430,chopped:false,respawnIn:0}
 ];
 
-// بركة المياه تقع بعد مدخل الكهف بمسافة
+// بركة المياه في الجزيرة
 const POND_X = 1160;
 const SERUM_X = 1260;
 
@@ -325,7 +325,7 @@ function updateHUD() {
     : "🏕️ لديك مخيم في الجزيرة.";
   updateHouseUpgradeButton();
 
-  $("caveStatus").textContent = "تمت إزالة منطقة الكهف من الجزيرة.";
+  if($("caveStatus")) $("caveStatus").textContent = "";
 }
 
 // --------------------------------
@@ -425,7 +425,7 @@ function loadGame() {
     day = data.day ?? 1;
     caveVisited = !!data.caveVisited;
     caveRoute = ["hub","treasure","monsters"].includes(data.caveRoute) ? data.caveRoute : "hub";
-    caveWeapon = !!data.caveWeapon;
+    caveWeapon = true; // توافق مع الحفظ القديم: السيف متاح دائماً
     coins = Number(data.coins) || 0;
     if(Array.isArray(data.treasureLoot)) {
       treasureLoot.forEach((item,i) => {
@@ -463,14 +463,14 @@ function loadGame() {
       });
     }
     currentZone = ["market","kingdom"].includes(data.currentZone) ? data.currentZone : "home";
-    mode = (data.mode === "cave" && currentZone === "home") ? "cave" : "island";
+    mode = "island";
     zoneReturnX = Number(data.zoneReturnX) || 120;
     equippedTool = ["axe", "pickaxe", "weapon"].includes(data.equippedTool)
       ? data.equippedTool
       : (stats.axe > 0 ? "axe" : (stats.pickaxe > 0 ? "pickaxe" : "none"));
     if (equippedTool === "axe" && stats.axe <= 0) equippedTool = "none";
     if (equippedTool === "pickaxe" && stats.pickaxe <= 0) equippedTool = "none";
-    if (equippedTool === "weapon" && !caveWeapon) equippedTool = "none";
+    if (equippedTool === "none" || !equippedTool) equippedTool = "weapon";
     finished = !!data.finished;
     if(data.oreMountain) { oreMountain.broken=!!data.oreMountain.broken; oreMountain.respawnDay=Number(data.oreMountain.respawnDay)||0; }
     dayTenMessageShown=!!data.dayTenMessageShown;
@@ -502,14 +502,9 @@ function loadGame() {
     betrayalLeaderHitTimer=Number(data.betrayalLeaderHitTimer)||0;
     maskGuardAsked=false;
 
-    // الكهف القديم جزء من المنطقة الأولى فقط، ولا يمكن استعادته داخل المخيم التجاري.
-    if(mode === "cave") {
-      player.x = Math.max(0, Math.min(900, Number(data.player.x) || 65));
-      camera = 0;
-      caveVisited = true;
-    } else {
-      camera = Math.max(0, Math.min(WORLD-canvas.width, player.x-350));
-    }
+    // تم تعطيل الكهف القديم نهائياً، ويُعاد أي حفظ قديم إلى الجزيرة.
+    mode = "island";
+    camera = Math.max(0, Math.min(WORLD-canvas.width, player.x-350));
 
     updateHUD();
     updateTime(0);
@@ -595,7 +590,6 @@ function drawIsland() {
   drawCamp();
   drawPond();
   drawStation();
-  if(currentZone === "home" && mode === "island") drawCaveEntrance();
 
   // ظلام الليل
   if(night) {
@@ -637,39 +631,7 @@ function drawTrees() {
   });
 }
 
-// --------------------------------
-// مدخل الكهف
-// --------------------------------
-
-const CAVE_ENTRANCE = 900;
-
-function drawCaveEntrance() {
-  const x=CAVE_ENTRANCE-camera;
-
-  // صخرة المدخل
-  ctx.fillStyle="#59665e";
-  ctx.beginPath();
-  ctx.moveTo(x-65,340);
-  ctx.lineTo(x-55,280);
-  ctx.lineTo(x-30,240);
-  ctx.lineTo(x+20,235);
-  ctx.lineTo(x+58,280);
-  ctx.lineTo(x+65,340);
-  ctx.fill();
-
-  // فتحة الكهف
-  ctx.fillStyle="#10151d";
-  ctx.beginPath();
-  ctx.moveTo(x-38,340);
-  ctx.lineTo(x-30,290);
-  ctx.quadraticCurveTo(x,245,x+30,290);
-  ctx.lineTo(x+38,340);
-  ctx.fill();
-
-  ctx.fillStyle="#fff";
-  ctx.font="14px Arial";
-  ctx.fillText("CAVE",x-22,225);
-}
+const CAVE_ENTRANCE = 900; // قيمة قديمة للتوافق فقط، لا يوجد مدخل كهف في اللعبة.
 
 // --------------------------------
 // المخيم
@@ -1048,7 +1010,7 @@ function drawHeldTool(x, y) {
     ctx.quadraticCurveTo(15, -34, 27, -25);
     ctx.stroke();
   } else if (equippedTool === "weapon") {
-    // سيف طاقة خيالي حصل عليه اللاعب من الكهف
+    // السيف الذي يبدأ به اللاعب من أول اللعبة
     ctx.strokeStyle = "#66eaff";
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -2435,7 +2397,7 @@ function refreshZoneNavigation() {
 
 
 // --------------------------------
-// جمع أحجار الكهف
+// موارد الكهف القديمة (معطلة ولا تظهر في اللعبة)
 // --------------------------------
 
 function collectCaveItems() {
@@ -2570,7 +2532,7 @@ function updateMonsters(dt) {
 }
 
 // --------------------------------
-// دخول الكهف والخروج
+// وظائف الكهف القديمة غير مستخدمة
 // --------------------------------
 
 function enterCave() {
@@ -2941,7 +2903,7 @@ function update(dt) {
     player.moving=true;
   }
 
-  const maxX=mode==="cave"?900:WORLD-35;
+  const maxX=WORLD-35;
 
   player.x=Math.max(0,Math.min(maxX,player.x));
 
@@ -3054,8 +3016,7 @@ document.addEventListener("keydown",e => {
     } else if(currentZone==="kingdom" && serumObtained && !kingCured && Math.abs(player.x-515)<=125) {
       showMessage("🛡️ الحارس سيأتي إلى بيتك في اليوم 19 ليأخذ الماسك.");
     } else if(mode==="island" && currentZone==="home") {
-      if(Math.abs(player.x-CAVE_ENTRANCE)<105) enterCave();
-      else {
+      {
         const portal=ZONE_PORTALS.find(p=>Math.abs(player.x-p.x)<75);
         if(portal) travelToZone(portal.zone);
         else if(camp&&Math.abs(player.x-camp.x)<125) sleep();
@@ -3066,13 +3027,11 @@ document.addEventListener("keydown",e => {
       insidePalace=true;player.x=480;player.y=GROUND-player.h;showMessage("🏰 دخلت قاعة عرش المملكة.");saveGame();
     } else if(currentZone==="market" && player.x<145) returnFromZone();
   }
-  if(e.key.toLowerCase()==="c" && mode==="island" && currentZone==="home" && Math.abs(player.x-CAVE_ENTRANCE)<105) enterCave();
   if(e.key.toLowerCase()==="f") {
     if(finalStage==="betrayal") { attackBetrayalEnemy(); return; }
     if(currentZone==="market" && player.x>690 && player.x<825){if(coins>=5 && stats.food<20){coins-=5;stats.food+=2;showMessage("اشتريت وحدتين طعام مقابل 5 عملات.");updateHUD();saveGame();}else showMessage(coins<5?"تحتاج إلى 5 عملات لشراء الطعام.":"حقيبتك مليئة بالطعام.");return;}
     if(finalStage==="iceCave" && Math.abs(player.x-820)<65){meetWitch();return;}
     if(["palaceBattle","fireRealm","fireBoss"].includes(royalSceneStage) || finalStage==="snowBattle" || finalStage==="cityBattle") attackRoyalEnemy();
-    else if(mode==="cave") attackMonster();
     else if(!attackNightMonster() && !mineOreMountain() && !huntNearbyAnimal()) chopNearbyTree();
   }
   if(e.key.toLowerCase()==="g") {
@@ -3147,6 +3106,43 @@ function holdButton(id,key) {
 holdButton("left","ArrowLeft");
 holdButton("right","ArrowRight");
 
+
+// إعداد شاشة الموبايل وملء الشاشة بزر واضح داخل اللعبة.
+(function setupResponsiveFullscreen(){
+  let viewport=document.querySelector('meta[name="viewport"]');
+  if(!viewport){viewport=document.createElement("meta");viewport.name="viewport";document.head.appendChild(viewport);}
+  viewport.content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+  const host=canvas.parentElement || document.body;
+  if(host!==document.body && getComputedStyle(host).position==="static") host.style.position="relative";
+  const style=document.createElement("style");
+  style.textContent=`
+    html,body{margin:0;min-height:100%;overscroll-behavior:none}
+    body.game-fullscreen{overflow:hidden;background:#000}
+    body.game-fullscreen #game{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;object-fit:fill!important;z-index:1400}
+    body.game-fullscreen #mobileGameControls{position:fixed!important;inset:0!important;z-index:1501!important}
+    body.game-fullscreen #inGameActions{position:fixed!important;z-index:1502!important}
+    body.game-fullscreen #fullRestartButton{position:fixed!important;z-index:1503!important}
+    #gameFullscreenButton{position:absolute;top:8px;right:8px;z-index:1600;padding:6px 9px;border:1px solid #fff9;border-radius:9px;background:#102b3ddd;color:#fff;font:bold 12px Arial;touch-action:manipulation}
+    body.game-fullscreen #gameFullscreenButton{position:fixed;top:max(7px,env(safe-area-inset-top));right:max(7px,env(safe-area-inset-right))}
+    @media(max-width:700px){#gameFullscreenButton{font-size:11px;padding:5px 7px}}
+  `;
+  document.head.appendChild(style);
+  const button=document.createElement("button");
+  button.id="gameFullscreenButton";button.type="button";button.textContent="⛶ ملء الشاشة";
+  host.appendChild(button);
+  const update=()=>{const active=!!document.fullscreenElement || document.body.classList.contains("game-fullscreen");button.textContent=active?"⤢ خروج من ملء الشاشة":"⛶ ملء الشاشة";};
+  button.addEventListener("click",async()=>{
+    if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){} document.body.classList.remove("game-fullscreen");}
+    else if(document.body.classList.contains("game-fullscreen")){document.body.classList.remove("game-fullscreen");}
+    else {
+      document.body.classList.add("game-fullscreen");
+      try{if(host.requestFullscreen) await host.requestFullscreen();}catch(e){}
+    }
+    update();
+  });
+  document.addEventListener("fullscreenchange",update);
+})();
+
 // تحكم موحّد للموبايل: عصا اتجاهات وأزرار للقفز والتفاعل والقتال وجمع الموارد.
 (function createMobileControls(){
   const host = canvas.parentElement || document.body;
@@ -3157,14 +3153,14 @@ holdButton("right","ArrowRight");
   style.id = "mobileGameControlsStyle";
   style.textContent = `
     #mobileGameControls{display:none;position:absolute;inset:0;z-index:1500;pointer-events:none;direction:ltr;user-select:none;-webkit-user-select:none}
-    #mobileGameControls .mobile-pad{position:absolute;bottom:12px;display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
-    #mobileGameControls .mobile-left{left:12px}
-    #mobileGameControls .mobile-right{right:12px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
-    #mobileGameControls button{width:54px;height:54px;border:2px solid rgba(255,255,255,.8);border-radius:16px;background:rgba(17,39,55,.78);color:#fff;font:bold 22px Arial;box-shadow:0 3px 9px #0008;touch-action:none}
-    #mobileGameControls button.action{width:62px;height:48px;font-size:14px;border-radius:13px}
+    #mobileGameControls .mobile-pad{position:absolute;bottom:10px;display:flex;gap:6px;align-items:flex-end;pointer-events:auto}
+    #mobileGameControls .mobile-left{left:9px}
+    #mobileGameControls .mobile-right{right:9px;flex-wrap:wrap;justify-content:flex-end;max-width:43%}
+    #mobileGameControls button{width:42px;height:42px;border:2px solid rgba(255,255,255,.82);border-radius:12px;background:rgba(17,39,55,.78);color:#fff;font:bold 18px Arial;box-shadow:0 3px 8px #0008;touch-action:none}
+    #mobileGameControls button.action{width:48px;height:36px;font-size:11px;border-radius:10px}
     #mobileGameControls button:active{background:rgba(45,125,105,.95);transform:scale(.96)}
     @media (pointer:coarse),(max-width:700px){#mobileGameControls{display:block}#inGameActions{bottom:82px!important;max-height:34%;overflow:auto}#fullRestartButton{font-size:11px!important;padding:6px 8px!important}}
-    @media (max-width:420px){#mobileGameControls button{width:47px;height:47px;border-radius:14px}#mobileGameControls button.action{width:54px;height:43px;font-size:12px}}
+    @media (max-width:420px){#mobileGameControls .mobile-pad{gap:5px;bottom:7px}#mobileGameControls .mobile-left{left:7px}#mobileGameControls .mobile-right{right:7px}#mobileGameControls button{width:38px;height:38px;border-radius:11px;font-size:16px}#mobileGameControls button.action{width:43px;height:33px;font-size:10px}}
   `;
   document.head.appendChild(style);
 
@@ -3221,8 +3217,8 @@ $("build").onclick=buildCamp;
 $("sleep").onclick=sleep;
 $("eat").onclick=eat;
 $("drink").onclick=drink;
-$("enterCave").onclick=enterCave;
-$("exitCave").onclick=exitCave;
+if($("enterCave")) $("enterCave").style.display="none";
+if($("exitCave")) $("exitCave").style.display="none";
 $("save").onclick=saveGame;
 
 // أزرار اختيار الطريق والرجوع للمفترق، تُضاف تلقائياً دون تعديل HTML.
@@ -3292,7 +3288,6 @@ function addContextButton(id,label,action){
   b.onclick=action; inGameActions.appendChild(b); return b;
 }
 const contextButtons={
-  enterCave:addContextButton("worldEnterCave","🕳️ دخول الكهف القديم",enterCave),
   enterCamp:addContextButton("worldEnterCamp","🏠 دخول البيت",()=>sleep()),
   exitCamp:addContextButton("worldExitCamp","🚪 الخروج من البيت",exitCamp),
   enterMarket:addContextButton("worldEnterMarket","🏕️ دخول المخيم التجاري",()=>travelToZone("market")),
@@ -3325,14 +3320,9 @@ function refreshContextActions(){
     setContextButton("buyFood",player.x>690&&player.x<825);
     return;
   }
-  if(mode==="cave") {
-    $("exitCave").style.display=player.x<=85?"inline-block":"none";
-    return;
-  }
-  $("exitCave").style.display="none";
+  if($("exitCave")) $("exitCave").style.display="none";
+  if($("enterCave")) $("enterCave").style.display="none";
   if(currentZone!=="home") return;
-  setContextButton("enterCave",Math.abs(player.x-CAVE_ENTRANCE)<=115);
-  $("enterCave").style.display="none";
   setContextButton("enterCamp",!!camp&&Math.abs(player.x-camp.x)<=125);
   setContextButton("enterMarket",Math.abs(player.x-1450)<=75);
   setContextButton("enterKingdom",kingdomUnlocked()&&Math.abs(player.x-1740)<=75);
@@ -3344,6 +3334,7 @@ function refreshContextActions(){
 $("enterCave").style.display="none";
 $("exitCave").style.display="none";
 if(caveRouteControls) caveRouteControls.style.display="none";
+if($("caveStatus") && $("caveStatus").parentElement) $("caveStatus").parentElement.style.display="none";
 
 $("craftAxe").onclick=craftAxe;
 $("craftPickaxe").onclick=craftPickaxe;
@@ -3355,6 +3346,8 @@ $("craftPickaxe").onclick=craftPickaxe;
 $("start").onclick=() => {
   $("intro").classList.add("hidden");
   started=true;
+  equippedTool="weapon";
+  caveWeapon=true;
 
   showMessage(hasSave ? "مرحباً بعودتك إلى الجزيرة المنسية!" : "أهلاً بك في الجزيرة المنسية!");
   checkDayFiveMission();
@@ -3410,14 +3403,10 @@ function draw() {
     return;
   }
 
-  if(mode==="cave" && currentZone==="home") {
-    drawCave();
-  } else {
-    mode="island";
-    drawIsland();
-    drawItems();
-    drawHomeZonePortals();
-  }
+  mode="island";
+  drawIsland();
+  drawItems();
+  drawHomeZonePortals();
 
   drawPlayer();
 }
