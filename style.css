@@ -1,0 +1,242 @@
+
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #101820;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+
+header {
+  margin-bottom: 20px;
+}
+
+header h1 {
+  color: #62d6a3;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #aab9c5;
+}
+
+.game-container {
+  max-width: 1000px;
+  margin: auto;
+}
+
+.hud, .inventory, .time-panel {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: #202e3a;
+  border-radius: 12px;
+}
+
+.hud div, .inventory span {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.time-panel {
+  background: #263e4c;
+  color: #f4d78a;
+}
+
+.canvas-wrapper {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #527b69;
+  border-radius: 12px;
+  background: #8cc9dc;
+  box-shadow: 0 8px 25px rgba(0,0,0,.3);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5,15,22,.93);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  padding: 25px;
+  z-index: 3;
+}
+
+.overlay h2 {
+  color: #62d6a3;
+  font-size: 30px;
+}
+
+.overlay p {
+  max-width: 450px;
+  line-height: 1.9;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  background: #28a879;
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  border-radius: 9px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 4px 0 #155d43;
+  transition: .15s;
+}
+
+button:hover {
+  background: #1d805c;
+}
+
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #155d43;
+}
+
+.message {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,.78);
+  padding: 10px 15px;
+  border-radius: 8px;
+  z-index: 2;
+  white-space: nowrap;
+  max-width: 95%;
+  font-size: 14px;
+}
+
+.controls, .actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.controls button {
+  min-width: 75px;
+  touch-action: none;
+  user-select: none;
+}
+
+.actions button {
+  min-width: 140px;
+}
+
+.crafting, .mission, .instructions {
+  text-align: right;
+  background: #202e3a;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 14px;
+  line-height: 2;
+}
+
+.crafting h2, .mission h3, .instructions h3 {
+  color: #62d6a3;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #aab9c5;
+  font-size: 13px;
+}
+
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.craft-card {
+  background: #2a3c49;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.craft-card h3 {
+  color: #f2d28c;
+}
+
+.craft-card p {
+  color: #bdc9d2;
+  font-size: 13px;
+  margin: 8px;
+}
+
+.craft-icon {
+  font-size: 38px;
+  margin-bottom: 5px;
+}
+
+.tools {
+  background: #182630;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.tools h3 {
+  color: #e4bd76;
+}
+
+#campStatus, #caveStatus {
+  color: #e7c77a;
+}
+
+#saveStatus {
+  color: #8edbb7;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 8px;
+  }
+
+  header h1 {
+    font-size: 23px;
+  }
+
+  .hud div, .inventory span {
+    font-size: 12px;
+  }
+
+  .craft-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions button {
+    flex: 1 1 40%;
+  }
+}
