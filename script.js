@@ -62,7 +62,7 @@ let homeUpgraded = false;
 let dayFiveMessageShown = false;
 let caveVisited = false;
 let caveRoute = "hub"; // hub, treasure, monsters
-let caveWeapon = false;
+let caveWeapon = true; // السيف متاح من بداية اللعبة
 let treasureLoot = [
   {x:190,type:"coins",amount:25,emoji:"🪙",taken:false},
   {x:340,type:"food",amount:4,emoji:"🍓",taken:false},
@@ -422,7 +422,7 @@ function loadGame() {
     day = data.day ?? 1;
     caveVisited = !!data.caveVisited;
     caveRoute = ["hub","treasure","monsters"].includes(data.caveRoute) ? data.caveRoute : "hub";
-    caveWeapon = !!data.caveWeapon;
+    caveWeapon = true; // السيف متاح أيضاً في ملفات الحفظ القديمة
     coins = Number(data.coins) || 0;
     if(Array.isArray(data.treasureLoot)) {
       treasureLoot.forEach((item,i) => {
@@ -2461,7 +2461,7 @@ function collectTreasureLoot() {
     if(item.type === "weapon") {
       caveWeapon=true;
       equippedTool="weapon";
-      showMessage("⚔️ وجدت سلاح الطاقة وجهزته! اضغط 3 لتجهيزه مرة أخرى عند الحاجة.");
+      showMessage("⚔️ حصلت على السيف وجهزته!");
     } else {
       showMessage("🎁 حصلت على غنيمة من الكنز!");
     }
@@ -2479,9 +2479,9 @@ function chooseCaveRoute(route) {
   player.vy=0;
   camera=0;
   if(route === "monsters" && !caveWeapon) {
-    showMessage("⚠️ ممر الوحوش خطر! خذ عصا الطاقة من ممر الكنز أولاً.");
+    showMessage("⚠️ ممر الوحوش خطر! جهّز السيف أو الفأس قبل الدخول.");
   } else if(route === "treasure") {
-    showMessage("💰 دخلت ممر الكنز. اجمع الصناديق وابحث عن سلاح الطاقة!");
+    showMessage("💰 دخلت ممر الكنز. اجمع الصناديق والغنائم!");
   } else {
     showMessage("👾 دخلت ممر الوحوش! استخدم F للدفاع عن نفسك.");
   }
@@ -3228,7 +3228,7 @@ function addToolButton(id,label,tool){
 }
 addToolButton("mobileEquipAxe","🪓 الفأس","axe");
 addToolButton("mobileEquipPickaxe","⛏️ المعول","pickaxe");
-const mobileEquipWeapon=addToolButton("mobileEquipWeapon","⚔️ السلاح","weapon");
+const mobileEquipWeapon=addToolButton("mobileEquipWeapon","⚔️ السيف","weapon");
 const mobileAttackButton=document.createElement("button");
 mobileAttackButton.id="mobileAttackButton"; mobileAttackButton.type="button"; mobileAttackButton.textContent="⚔️ هجوم";
 mobileAttackButton.style.cssText="pointer-events:auto;padding:7px 12px;border:1px solid #f3d994;border-radius:9px;background:rgba(120,48,35,.97);color:#fff;font-weight:bold;font-size:12px;box-shadow:0 2px 8px #0008;";
@@ -3301,6 +3301,7 @@ $("start").onclick=() => {
   started=true;
   stats.axe=Math.max(1,Number(stats.axe)||0);
   stats.pickaxe=Math.max(1,Number(stats.pickaxe)||0);
+  caveWeapon=true;
   if(!["axe","pickaxe","weapon"].includes(equippedTool)) equippedTool="axe";
 
   showMessage(hasSave ? "مرحباً بعودتك إلى الجزيرة المنسية!" : "أهلاً بك في الجزيرة المنسية!");
