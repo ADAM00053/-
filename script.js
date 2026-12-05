@@ -302,8 +302,8 @@ function updateHUD() {
 
   let missionLine = "";
   if(day >= 5 && !homeUpgraded) {
-    missionLine = ` | مهمة اليوم الخامس: اجمع 10 خشب و10 حجر (${Math.max(0,10-stats.wood)} خشب و${Math.max(0,10-stats.stone)} حجر متبقي)`;
-    if(stats.wood >= 10 && stats.stone >= 10 && camp) missionLine += " | زر تطوير المخيم أصبح متاحاً!";
+    missionLine = ` | مهمة اليوم الخامس: اجمع 7 خشبات (${Math.max(0,7-stats.wood)} خشب متبقي)`;
+    if(stats.wood >= 7 && camp) missionLine += " | زر تطوير المخيم أصبح متاحاً!";
   }
   if(day >= 10) {
     missionLine += ` | مهمة اليوم 10: ${stats.wood >= 10 && stats.stone >= 4 ? "اكتملت!" : `اجمع 10 خشب و4 حجر (باقي ${Math.max(0,10-stats.wood)} خشب و${Math.max(0,4-stats.stone)} حجر)`}`;
@@ -674,7 +674,7 @@ function drawCamp() {
   if(!camp) return;
   const x=camp.x-camera;
   if(homeUpgraded) {
-    // البيت المطوّر من الخشب والحجر
+    // البيت المطوّر بعد جمع 7 خشبات فقط
     ctx.fillStyle="#8b6848";
     ctx.fillRect(x-12,278,132,62);
     ctx.fillStyle="#c6a06d";
@@ -2082,29 +2082,24 @@ function updateOreMountain() {
 function checkDayFiveMission() {
   if(day>=5 && !dayFiveMessageShown && !homeUpgraded) {
     dayFiveMessageShown=true;
-    showMessage("📜 مهمة اليوم الخامس: اجمع 10 خشبات و10 أحجار، ثم طوّر المخيم إلى بيت!");
+    showMessage("📜 مهمة اليوم الخامس: اجمع 7 خشبات فقط، ثم طوّر المخيم إلى بيت!");
     updateHUD();
   }
 }
 
 function updateHouseUpgradeButton() {
   if(!window.houseUpgradeButton) return;
-  const canShow = started && !finished && day>=5 && !!camp && !homeUpgraded && stats.wood>=10 && stats.stone>=10;
+  const canShow = started && !finished && day>=5 && !!camp && !homeUpgraded && stats.wood>=7;
   houseUpgradeButton.style.display = canShow ? "inline-block" : "none";
 }
 
 function upgradeCampToHouse() {
   if(!started || finished || day<5 || !camp || homeUpgraded) return;
-  if(stats.wood<2 || stats.stone<10) {
-    showMessage("🏠 تطوير البيت يحتاج 10 أحجار وخشبتين.");
+  if(stats.wood<7) {
+    showMessage("🏠 تطوير البيت يحتاج 7 خشبات فقط.");
     return;
   }
-  if(stats.wood<10 || stats.stone<10) {
-    showMessage("📜 أكمل مهمة اليوم الخامس أولاً: اجمع 10 خشبات و10 أحجار.");
-    return;
-  }
-  stats.wood-=2;
-  stats.stone-=10;
+  stats.wood-=7;
   homeUpgraded=true;
   insideCamp=false;
   showMessage("🏠 مبروك! المخيم بقى بيتاً، وفيه سرير ومطبخ وحمام. ادخل واستكشفه!");
@@ -3011,7 +3006,7 @@ function update(dt) {
 // زر تطوير المخيم يظهر بعد إكمال مهمة اليوم الخامس.
 const houseUpgradeButton=document.createElement("button");
 houseUpgradeButton.id="houseUpgradeBtn";
-houseUpgradeButton.textContent="🏠 تطوير المخيم إلى بيت (10 أحجار + خشبتين)";
+houseUpgradeButton.textContent="🏠 تطوير المخيم إلى بيت (7 خشبات فقط)";
 houseUpgradeButton.style.display="none";
 houseUpgradeButton.style.margin="6px";
 houseUpgradeButton.style.padding="9px 12px";
